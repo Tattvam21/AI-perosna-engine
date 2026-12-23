@@ -1,6 +1,9 @@
 # backend/services/memory_service.py
 
 from datetime import datetime
+from typing import Optional
+
+from services.memory_classifier_service import MemoryDecision, classify_memory
 
 _embedder = None
 _collection = None
@@ -24,33 +27,29 @@ def get_collection():
 
 
 def should_store_as_memory(text: str) -> bool:
-    text = text.lower().strip()
+    return classify_memory(text).store
 
-    # ❌ never store questions
-    if text.endswith("?"):
-        return False
 
-    keywords = [
-        "my name is",
-        "i am ",
-        "i like",
-        "i love",
-        "i hate",
-        "remember",
-        "always",
-        "never"
-    ]
+def decide_memory_storage(text: str) -> MemoryDecision:
+    return classify_memory(text)
 
-    return any(k in text for k in keywords)
-
-def store_memory(persona_id: str, content: str, source: str = "user"):
+def store_memory(
+    persona_id: str,
+    content: str,
+    source: str = "user",
+    priority: str = "normal",
+    label: Optional[int] = None,
+):
     embedding = get_embedder().encode(content).tolist()
 
     metadata = {
         "persona_id": persona_id,
         "source": source,
-        "timestamp": datetime.utcnow().isoformat()
+        "timestamp": datetime.utcnow().isoformat(),
+        "priority": priority,
     }
+    if label is not None:
+        metadata["label"] = label
 
     get_collection().add(
         documents=[content],

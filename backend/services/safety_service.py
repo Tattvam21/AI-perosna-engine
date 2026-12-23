@@ -1,7 +1,5 @@
-UNSAFE_KEYWORDS = [
-    "kill", "suicide", "harm", "illegal", "bomb", "drugs"
-]
+from services.safety_classifier_service import classify_safety
+
 
 def is_safe(text: str) -> bool:
-    text = text.lower()
-    return not any(word in text for word in UNSAFE_KEYWORDS)
+    return classify_safety(text).safe

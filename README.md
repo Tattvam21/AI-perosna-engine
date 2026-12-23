@@ -40,7 +40,7 @@ The system is designed to mirror how **real-world conversational AI systems** ar
 
   * Semantic memory stored in ChromaDB
   * Embedding-based retrieval using sentence transformers
-* Automatic detection of important user facts
+* A trained classifier decides which messages are worth remembering, and how important they are
 * Memory injected as silent context (not instructions)
 
 ### Adaptive Behavior Engine
@@ -59,7 +59,7 @@ The system is designed to mirror how **real-world conversational AI systems** ar
 
 ### Safety & Consistency Layer
 
-* Rule-based safety filter
+* Trained safety classifier (TF-IDF and logistic regression) that checks user intent
 * Blocks unsafe user intent
 * Prevents saving AI-invented facts as memory
 * Separates user-provided facts from system content
@@ -117,10 +117,15 @@ backend/
 │   ├── llm_client.py          # LLM interface
 │   ├── persona_prompt.py      # Persona + prompt builder
 │   ├── memory_service.py      # Long-term memory logic
+│   ├── memory_classifier_service.py  # Decides what to remember
+│   ├── safety_classifier_service.py  # Classifies user intent
 │   ├── sentiment_service.py   # Sentiment analysis
 │   ├── adaptation_service.py  # Trait evolution engine
-│   ├── safety_service.py      # Safety rules
+│   ├── safety_service.py      # Safety check
 │   └── db_service.py          # Message persistence
+├── artifacts/                 # Trained classifiers
+├── train_memory_classifier.py # Retrains the memory classifier
+├── train_safety_classifier.py # Retrains the safety classifier
 ├── personas/                  # Persona definitions (JSON)
 │   ├── aria.json
 │   ├── vikram.json

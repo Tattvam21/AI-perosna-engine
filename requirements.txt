@@ -17,6 +17,8 @@ textblob
 # Vector similarity / embeddings (if used)
 numpy
 scikit-learn
+joblib
+chromadb
 
 # Utilities
 python-dotenv
